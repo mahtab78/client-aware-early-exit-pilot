@@ -1,0 +1,362 @@
+{
+  "benchmark": {
+    "host": "macOS-26.5.1-arm64-arm-64bit",
+    "torch": "2.1.0",
+    "device": "cpu",
+    "batch_size": 1,
+    "threads": 1,
+    "warmup_per_policy_per_client": 50,
+    "repeats": 3,
+    "accuracy_drop_limit": 0.01,
+    "crack_recall_drop_limit": 0.02
+  },
+  "training": {
+    "federated": {
+      "config": {
+        "mode": "federated",
+        "device": "mps",
+        "seed": 42,
+        "split_seed": 42,
+        "parents": 300,
+        "epochs": 25,
+        "rounds": 24,
+        "local_epochs": 1,
+        "patience": 5,
+        "batch_size": 64,
+        "threads": 4,
+        "lr": 0.001,
+        "architecture": "BranchyAlexNet",
+        "exit_loss_weights": [
+          0.15,
+          0.15,
+          0.7
+        ]
+      },
+      "step": 16,
+      "validation_balanced_accuracy": 0.8474650681018829
+    }
+  },
+  "macs_by_stage": {
+    "full_depth": {
+      "first": 1769472,
+      "first_head": 4850176,
+      "middle": 127401984,
+      "middle_head": 19399168,
+      "last": 37748736,
+      "final_head": 5244928
+    },
+    "global_thresholds": {
+      "first": 1769472,
+      "first_head": 4850176,
+      "middle": 127401984,
+      "middle_head": 19399168,
+      "last": 37748736,
+      "final_head": 5244928
+    },
+    "client_thresholds": {
+      "first": 1769472,
+      "first_head": 4850176,
+      "middle": 127401984,
+      "middle_head": 19399168,
+      "last": 37748736,
+      "final_head": 5244928
+    }
+  },
+  "splits": {
+    "clear": {
+      "train": {
+        "crops": 1084,
+        "positives": 569
+      },
+      "val": {
+        "crops": 225,
+        "positives": 107
+      },
+      "test": {
+        "crops": 231,
+        "positives": 120
+      }
+    },
+    "reduced_detail": {
+      "train": {
+        "crops": 1088,
+        "positives": 546
+      },
+      "val": {
+        "crops": 233,
+        "positives": 129
+      },
+      "test": {
+        "crops": 232,
+        "positives": 101
+      }
+    },
+    "low_contrast": {
+      "train": {
+        "crops": 1086,
+        "positives": 519
+      },
+      "val": {
+        "crops": 234,
+        "positives": 107
+      },
+      "test": {
+        "crops": 229,
+        "positives": 113
+      }
+    }
+  },
+  "validation_shallow": {
+    "clear": {
+      "accuracy": 0.8577777777777778,
+      "balanced_accuracy": 0.85787264375099,
+      "crack_recall": 0.8598130841121495
+    },
+    "reduced_detail": {
+      "accuracy": 0.8412017167381974,
+      "balanced_accuracy": 0.8556574239713775,
+      "crack_recall": 0.7209302325581395
+    },
+    "low_contrast": {
+      "accuracy": 0.6666666666666666,
+      "balanced_accuracy": 0.6355140186915887,
+      "crack_recall": 0.27102803738317754
+    }
+  },
+  "results": {
+    "full_depth": {
+      "overall": {
+        "crops": 692,
+        "accuracy": 0.861271676300578,
+        "balanced_accuracy": 0.8579935101863312,
+        "crack_recall": 0.7634730538922155,
+        "exit_counts": [
+          0,
+          0,
+          692
+        ],
+        "mean_macs": 172165120.0,
+        "mean_latency_ms": 1.4202444055876688,
+        "median_latency_ms": 1.426104,
+        "p95_latency_ms": 1.5110522499999999
+      },
+      "per_client": {
+        "clear": {
+          "crops": 231,
+          "accuracy": 0.8874458874458875,
+          "balanced_accuracy": 0.8889639639639639,
+          "crack_recall": 0.85,
+          "exit_counts": [
+            0,
+            0,
+            231
+          ],
+          "mean_macs": 172165120.0,
+          "mean_latency_ms": 1.4145805295815295,
+          "median_latency_ms": 1.42525,
+          "p95_latency_ms": 1.4892914000000002
+        },
+        "reduced_detail": {
+          "crops": 232,
+          "accuracy": 0.8922413793103449,
+          "balanced_accuracy": 0.8853072330133777,
+          "crack_recall": 0.8316831683168316,
+          "exit_counts": [
+            0,
+            0,
+            232
+          ],
+          "mean_macs": 172165120.0,
+          "mean_latency_ms": 1.4272142543103448,
+          "median_latency_ms": 1.4297505,
+          "p95_latency_ms": 1.5282814999999998
+        },
+        "low_contrast": {
+          "crops": 229,
+          "accuracy": 0.8034934497816594,
+          "balanced_accuracy": 0.8009993896856882,
+          "crack_recall": 0.6106194690265486,
+          "exit_counts": [
+            0,
+            0,
+            229
+          ],
+          "mean_macs": 172165120.0,
+          "mean_latency_ms": 1.4188965909752547,
+          "median_latency_ms": 1.424333,
+          "p95_latency_ms": 1.4965293
+        }
+      },
+      "thresholds": {
+        "clear": [
+          1.01,
+          1.01
+        ],
+        "reduced_detail": [
+          1.01,
+          1.01
+        ],
+        "low_contrast": [
+          1.01,
+          1.01
+        ]
+      }
+    },
+    "global_thresholds": {
+      "overall": {
+        "crops": 692,
+        "accuracy": 0.8569364161849711,
+        "balanced_accuracy": 0.8536028501655906,
+        "crack_recall": 0.7574850299401198,
+        "exit_counts": [
+          449,
+          220,
+          23
+        ],
+        "mean_macs": 59598743.67630058,
+        "mean_latency_ms": 0.5862543338150289,
+        "median_latency_ms": 0.2534375,
+        "p95_latency_ms": 1.239521
+      },
+      "per_client": {
+        "clear": {
+          "crops": 231,
+          "accuracy": 0.8874458874458875,
+          "balanced_accuracy": 0.8889639639639639,
+          "crack_recall": 0.85,
+          "exit_counts": [
+            144,
+            77,
+            10
+          ],
+          "mean_macs": 63769591.134199135,
+          "mean_latency_ms": 0.6144577792207793,
+          "median_latency_ms": 0.25225,
+          "p95_latency_ms": 1.2461663999999997
+        },
+        "reduced_detail": {
+          "crops": 232,
+          "accuracy": 0.8793103448275862,
+          "balanced_accuracy": 0.871589449021238,
+          "crack_recall": 0.8118811881188119,
+          "exit_counts": [
+            141,
+            85,
+            6
+          ],
+          "mean_macs": 65313039.448275864,
+          "mean_latency_ms": 0.6250799195402298,
+          "median_latency_ms": 0.256729,
+          "p95_latency_ms": 1.24559375
+        },
+        "low_contrast": {
+          "crops": 229,
+          "accuracy": 0.8034934497816594,
+          "balanced_accuracy": 0.8009993896856882,
+          "crack_recall": 0.6106194690265486,
+          "exit_counts": [
+            164,
+            58,
+            7
+          ],
+          "mean_macs": 49602314.061135374,
+          "mean_latency_ms": 0.5184703522561863,
+          "median_latency_ms": 0.252208,
+          "p95_latency_ms": 1.228458
+        }
+      },
+      "thresholds": {
+        "clear": [
+          0.925,
+          0.575
+        ],
+        "reduced_detail": [
+          0.925,
+          0.575
+        ],
+        "low_contrast": [
+          0.925,
+          0.575
+        ]
+      }
+    },
+    "client_thresholds": {
+      "overall": {
+        "crops": 692,
+        "accuracy": 0.8497109826589595,
+        "balanced_accuracy": 0.8461178202254709,
+        "crack_recall": 0.7425149700598802,
+        "exit_counts": [
+          570,
+          122,
+          0
+        ],
+        "mean_macs": 32500775.953757226,
+        "mean_latency_ms": 0.4031081295761079,
+        "median_latency_ms": 0.248792,
+        "p95_latency_ms": 1.19088525
+      },
+      "per_client": {
+        "clear": {
+          "crops": 231,
+          "accuracy": 0.8831168831168831,
+          "balanced_accuracy": 0.8851351351351351,
+          "crack_recall": 0.8333333333333334,
+          "exit_counts": [
+            204,
+            27,
+            0
+          ],
+          "mean_macs": 23778224.207792208,
+          "mean_latency_ms": 0.3469351240981241,
+          "median_latency_ms": 0.24475,
+          "p95_latency_ms": 1.1767914
+        },
+        "reduced_detail": {
+          "crops": 232,
+          "accuracy": 0.8577586206896551,
+          "balanced_accuracy": 0.8479706749300884,
+          "crack_recall": 0.7722772277227723,
+          "exit_counts": [
+            202,
+            30,
+            0
+          ],
+          "mean_macs": 25602555.586206898,
+          "mean_latency_ms": 0.36281634913793104,
+          "median_latency_ms": 0.24856250000000002,
+          "p95_latency_ms": 1.187125
+        },
+        "low_contrast": {
+          "crops": 229,
+          "accuracy": 0.8078602620087336,
+          "balanced_accuracy": 0.80542416844675,
+          "crack_recall": 0.6194690265486725,
+          "exit_counts": [
+            164,
+            65,
+            0
+          ],
+          "mean_macs": 48288097.25764192,
+          "mean_latency_ms": 0.5005913493449782,
+          "median_latency_ms": 0.252958,
+          "p95_latency_ms": 1.2036544999999998
+        }
+      },
+      "thresholds": {
+        "clear": [
+          0.775,
+          0.5
+        ],
+        "reduced_detail": [
+          0.825,
+          0.5
+        ],
+        "low_contrast": [
+          0.925,
+          0.5
+        ]
+      }
+    }
+  }
+}

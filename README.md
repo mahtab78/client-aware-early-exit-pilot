@@ -18,7 +18,17 @@ The experiment uses 300 of the 1,300 published PaveCrack1300 images, selected wi
 | Validation | 45 | 692 | 343 | 349 |
 | Test | 45 | 692 | 334 | 358 |
 
-The loader cuts non-overlapping 128 × 128 patches and reads crack coverage from the matching mask. Zero coverage gives a no-crack label. Coverage of 1% or more gives a crack label. Patches between those cutoffs are dropped. The RGB patches are then resized to 32 × 32. The client groups simulate clear images, reduced detail and lower contrast. [Data preparation code](early_exit/data.py)
+The loader cuts non-overlapping 128 × 128 patches and reads crack coverage from the matching mask. Zero coverage gives a no-crack label. Coverage of 1% or more gives a crack label. Patches between those cutoffs are dropped. The RGB patches are then resized to 32 × 32. [Data preparation code](early_exit/data.py)
+
+### Simulated clients
+
+Each group has its own source images and uses the same crack classification task. The clear group keeps the 32 × 32 input as prepared. The reduced-detail group shrinks it to 16 × 16 and scales it back up. The low-contrast group pulls pixel values toward mid-gray.
+
+| Client | Train crops | Validation crops | Test crops |
+|---|---:|---:|---:|
+| Clear | 1,084 | 225 | 231 |
+| Reduced detail | 1,088 | 233 | 232 |
+| Low contrast | 1,086 | 234 | 229 |
 
 ## Training and evaluation
 

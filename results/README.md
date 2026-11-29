@@ -47,7 +47,7 @@ With shared thresholds, the central model sent 520 crops to the first exit, 152 
 
 ## Scope
 
-Crack recall on low-contrast crops was 61.06% with the shared rule and 61.95% with the client-specific rule. The pilot uses one seed, simulated client conditions and drone images of pavement.
+Crack recall on low-contrast crops was 61.06% with the shared rule and 61.95% with the client-specific rule. The pilot uses one seed, simulated client conditions and drone images of pavement. The split groups crops by published image ID. Flight-level generalization is still open. The reported exit policies use confidence thresholds selected on validation.
 
 The raw reports include split sizes, selected checkpoints, thresholds and exit counts. [Central training](central.json) · [FedAvg](federated.json)
 

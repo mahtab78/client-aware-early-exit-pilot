@@ -2,6 +2,12 @@
 
 Seed 42, with 692 test crops from 45 drone images. Of those crops, 334 contained cracks. Training ran on the Apple M4 GPU through MPS. Inference was timed on one Apple M4 CPU thread, with three repeats per crop.
 
+## Latency and crack recall
+
+![Scatter plots of mean CPU latency and crack recall for central and federated training](figures/latency-recall.png)
+
+The connected points use the same BranchyAlexNet checkpoint within each panel. Static AlexNet is a separate reference. Each panel has its own axis scales. Crack recall is the share of crack-positive crops the model found.
+
 ## Central training
 
 | Policy | Accuracy | Crack recall | Early exits | Mean MACs | Mean latency | p95 latency |
@@ -33,8 +39,23 @@ The shared threshold pair was (0.925, 0.575). Paired cells show shared / client-
 | Reduced detail | 232 | (0.825, 0.500) | 87.93% / 85.78% | 81.19% / 77.23% | 0.625 / 0.363 ms |
 | Low contrast | 229 | (0.925, 0.500) | 80.35% / 80.79% | 61.06% / 61.95% | 0.518 / 0.501 ms |
 
+## Exit distribution
+
+![Stacked bars showing how many held-out crops leave at each exit under each policy](figures/exit-distribution.png)
+
+With shared thresholds, the central model sent 520 crops to the first exit, 152 to the second and 20 to the final head. The federated model sent 449, 220 and 23 crops to those exits, respectively. The full-depth control always uses the final head.
+
 ## Scope
 
 Crack recall on low-contrast crops was 61.06% with the shared rule and 61.95% with the client-specific rule. The pilot uses one seed, simulated client conditions and drone images of pavement.
 
 The raw reports include split sizes, selected checkpoints, thresholds and exit counts. [Central training](central.json) · [FedAvg](federated.json)
+
+## Regenerate the charts
+
+The plot script reads the checked-in JSON reports. To draw the same charts from your own benchmark output, pass `--results runs`.
+
+```sh
+python -m pip install 'matplotlib>=3.7'
+python scripts/plot_results.py
+```

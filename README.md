@@ -1,10 +1,40 @@
 # Client-aware early exits for drone imagery
 
-The experiment uses AlexNet and BranchyAlexNet to classify crops from drone photos of pavement. The pilot compares static and early-exit inference, then tests shared and client-specific thresholds on three simulated FedAvg clients. [Results by model and client](results/README.md)
+The experiment uses AlexNet and BranchyAlexNet to classify crops from drone photos of pavement. It compares full-depth inference with confidence-based early exits, then tests shared and client-specific thresholds on three simulated FedAvg clients. [Results and figures](results/README.md) · [Run locally](#run-locally)
 
-## Reproduce the experiment
+## What the model sees
 
-Use Python 3.9 or later. The pilot used PyTorch 2.1 on an Apple M4. Set `DEVICE=cpu` for CPU training or `DEVICE=cuda` for a CUDA-enabled PyTorch installation. The timing commands run on CPU.
+![Three test examples showing the source image, crop, crack mask and routed model input](examples/crop-workflow.png)
+
+Each row shows a real test crop. The box marks where it came from in the 512 × 512 source image. The mask determines the label, and the last column shows the 32 × 32 input and the model's actual prediction. In the third row, the crop reached the final exit and the model still missed the crack. [Image IDs, crop coordinates and attribution](examples/README.md)
+
+## Dataset and split
+
+The experiment uses 300 of the 1,300 published PaveCrack1300 images, selected with split seed 42. The loader pairs each RGB image with its pixel mask, then assigns source images to three groups of 100. Within each group, 70 images go to train, 15 to validation and 15 to test **before** any cropping. All crops from a source image stay together.
+
+| Split | Source images | Crops | Crack | No crack |
+|---|---:|---:|---:|---:|
+| Train | 210 | 3,258 | 1,634 | 1,624 |
+| Validation | 45 | 692 | 343 | 349 |
+| Test | 45 | 692 | 334 | 358 |
+
+The loader cuts non-overlapping 128 × 128 patches and reads crack coverage from the matching mask. Zero coverage gives a no-crack label. Coverage of 1% or more gives a crack label. Patches between those cutoffs are dropped. The RGB patches are then resized to 32 × 32. The client groups simulate clear images, reduced detail and lower contrast. [Data preparation code](early_exit/data.py)
+
+## Training and evaluation
+
+Central training pools the training crops. In FedAvg, each client trains on its own crops for one local epoch per round. The server averages the updates by the number of training crops. The runs use AdamW with a learning rate of 0.001, a batch size of 64 and seed 42. Validation balanced accuracy determines which checkpoint to keep.
+
+| Run | Training completed | Checkpoint used on test |
+|---|---:|---:|
+| Central AlexNet | 12 epochs | Epoch 7 |
+| Central BranchyAlexNet | 14 epochs | Epoch 9 |
+| Federated BranchyAlexNet | 21 rounds | Round 16 |
+
+**Full depth** sends every crop to the final classifier. It is the main control for measuring early exits on the same BranchyAlexNet checkpoint. **Shared thresholds** apply the same confidence cutoffs to every client. **Client-specific thresholds** use cutoffs selected separately for each client. At either intermediate exit, a crop continues if the predicted class probability is below the cutoff. Thresholds are chosen on validation and may cost up to 1 percentage point of accuracy and 2 points of crack recall per client relative to full depth. The 692 test crops measure the resulting policies. [Policy comparison and full tables](results/README.md)
+
+## Run locally
+
+Use Python 3.9 or later. The recorded training runs used PyTorch 2.1 on an Apple M4 with `DEVICE=mps`. Choose `DEVICE=cpu` for CPU training or `DEVICE=cuda` for a CUDA-enabled installation. The benchmark times inference on CPU.
 
 ```sh
 python3 -m venv .venv
@@ -21,22 +51,8 @@ python -m early_exit.benchmark --mode federated --output runs/federated.json
 python -m unittest discover -s tests -v
 ```
 
-On the first run, the loader downloads two archives (133 MB total), checks their SHA-256 hashes and caches the crops in `data/`. Checkpoints go in `runs/alexnet-local/`. For a smoke test, pass `--epochs 1` to the two central commands and `--rounds 1` to the federated command. Give all three a separate checkpoint directory with `--output` and pass that directory to the benchmark with `--runs`.
-
-## Data and training
-
-The pilot draws 300 published images from PaveCrack1300. Each client's images are split 70/15/15 by source image before cropping, so crops from one image stay together. The dataset provides image IDs for this grouping. Each 128 × 128 crop is resized to 32 × 32. A crop is positive at 1% or more crack coverage and negative at zero. Crops between those cutoffs are excluded. The clients simulate original detail, reduced detail and reduced contrast.
-
-Central training pools the clients' data. In the federated run, all three clients train one local epoch per round, then the server averages their floating-point weights and BatchNorm statistics by training-crop count. The BatchNorm step counter takes the largest local count. Checkpoints are selected by pooled validation balanced accuracy.
-
-## Routing and timing
-
-The threshold search minimizes average multiply-accumulate operations (MACs) while allowing each client's validation accuracy to fall by up to 1 percentage point and crack recall to fall by up to 2 points relative to the final exit. The shared and client-specific rules use the same limits. The full-depth control uses the same multi-exit checkpoint and computes the final head only.
-
-After warm-up, the benchmark interleaves policies on the same test crops and records the time spent in inference and routing for one crop at a time on a single CPU thread. Image loading and preprocessing happen before timing. The MAC count covers the convolutional and linear layers that run.
+The first run downloads and checks two archives (133 MB total), then caches the crops in `data/`. Checkpoints go in `runs/alexnet-local/`. For a quick check, pass `--epochs 1` to the two central runs and `--rounds 1` to the federated run. Use a separate `--output` directory for those checkpoints and pass it to the benchmark as `--runs`.
 
 ## References
 
-Liang et al. released the pavement images and masks under CC BY 4.0. [PaveCrack1300 v1](https://data.mendeley.com/datasets/8b27pdcxv7/1)
-
-[AlexNet](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [BranchyNet](https://arxiv.org/abs/1709.01686) · [FedAvg](https://proceedings.mlr.press/v54/mcmahan17a.html)
+[PaveCrack1300 v1](https://data.mendeley.com/datasets/8b27pdcxv7/1) · [AlexNet](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [BranchyNet](https://arxiv.org/abs/1709.01686) · [FedAvg](https://proceedings.mlr.press/v54/mcmahan17a.html)

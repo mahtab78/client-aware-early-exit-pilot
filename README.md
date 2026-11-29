@@ -1,5 +1,7 @@
 # Client-aware early exits for drone imagery
 
+![Diagram showing federated training, validation cutoff selection, and onboard early exits](docs/diagrams/drone-early-exit.jpg)
+
 The experiment uses AlexNet and BranchyAlexNet to classify crops from drone photos of pavement. It compares full-depth inference with confidence-based early exits, then tests shared and client-specific thresholds on three simulated FedAvg clients. [Results and figures](results/README.md) · [Run locally](#run-locally)
 
 ## What the model sees
